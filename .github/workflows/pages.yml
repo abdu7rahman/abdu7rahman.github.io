@@ -1,0 +1,94 @@
+# Builds and deploys the site, with Mood recognition bundled in when its kit is
+# available.
+#
+# Jakub Antalik's Mood recognition kit and model are under the Libraries.dev
+# Model License, which does not allow either into a public repository (4.1).
+# They live in a private repository instead; this workflow checks it out at
+# build time, bundles them with mood/entry.js (tools/build_site.mjs) and deploys
+# the result, so the kit is only ever inside the deployed site.
+#
+# Until the steps below are done the site keeps deploying exactly as it does
+# today, from the branch, and this workflow only builds:
+#
+#   1. Settings -> Pages -> Build and deployment -> Source: GitHub Actions.
+#      Until then the build runs and the deploy job is skipped.
+#   2. A private repository, abdu7rahman/mood-kit (or name another in the
+#      Actions variable MOOD_KIT_REPO), holding the two downloads from
+#      https://libraries.dev/mood-recognition, unzipped.
+#   3. A fine-grained token with read-only Contents on that repository and no
+#      other, saved as the Actions secret MOOD_KIT_TOKEN. Without it the site
+#      builds and deploys without Mood recognition.
+
+name: pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deploy at a time, and a queued one is not cancelled: each is a push.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      HAS_KIT: ${{ secrets.MOOD_KIT_TOKEN != '' }}
+    outputs:
+      deploy: ${{ steps.source.outputs.deploy }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Is Pages set to deploy from Actions?
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          t=$(gh api "repos/${{ github.repository }}/pages" --jq .build_type 2>/dev/null || echo none)
+          echo "Pages build type: $t"
+          echo "deploy=$([ "$t" = workflow ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+      - name: Mood recognition kit, from the private repository
+        if: env.HAS_KIT == 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ vars.MOOD_KIT_REPO || 'abdu7rahman/mood-kit' }}
+          token: ${{ secrets.MOOD_KIT_TOKEN }}
+          path: .mood-kit
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build
+        run: |
+          npm i --no-save --no-package-lock esbuild@0.24.0
+          python3 tools/stamp.py --check
+          node tools/build_site.mjs _site
+
+      - if: steps.source.outputs.deploy == 'true'
+        uses: actions/configure-pages@v5
+
+      - if: steps.source.outputs.deploy == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.deploy == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
