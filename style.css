@@ -931,6 +931,19 @@ body.err > *:not(.bg-field), body.util > *:not(.bg-field) { position: relative; 
   .nudge { left: max(16px, env(safe-area-inset-left)); width: auto; }
 }
 
+/* The shortcuts mood/entry.js raises when a reader looks lost or stuck: the
+   same card as the nudge, in the same corner, which is the one out of the
+   reading column. The left one was tried first and put the card over the
+   hero's email button at 1440 wide. When the comment prompt is up as well,
+   mood/entry.js stacks this one above it rather than on it. Built at runtime
+   and only on the deployed site, as the nudge is. Its links are pills like the
+   nudge's buttons, and they wrap rather than run off a 348px card. */
+.nudge--mood .nudge__a { flex-wrap: wrap; justify-content: flex-start; }
+a.nudge__b { display: inline-flex; align-items: center; text-decoration: none; }
+/* The footer line that says it is running. */
+.foot .foot__mood { grid-column: 1 / 13; margin-top: 14px; line-height: 1.5; }
+.foot__mood a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+
 /* ── responsive ────────────────────────────────────────────── */
 @media (max-width: 1080px) {
   /* The hero is one centred column at every width now, so the old per-element
