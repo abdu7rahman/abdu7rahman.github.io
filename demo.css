@@ -296,31 +296,21 @@
 
 .chase__lede em { font-style: italic; color: var(--ink); }
 
-/* ── race: one toggle per controller ─────────────────────── */
-/* The chips sit in the same key row as the swatches, so they opt out of the
-   margin-left:auto that pushes a lone button to the end. */
-.racer {
-  margin-left: 0; display: inline-flex; align-items: center; gap: 8px;
-  opacity: .45; text-transform: lowercase;
-}
-.racer .kx { height: 9px; width: 9px; border-radius: 1px; }
-.racer.is-on { opacity: 1; border-color: var(--ink-3); }
-#race-run { margin-left: auto; }
 /* Every stage canvas is 1204 CSS pixels wide by its width attribute, which is
    wider than a phone. Scaling to the column keeps the backing store at full
    resolution and costs nothing: every pointer handler already converts through
    getBoundingClientRect().width, so a scaled canvas still maps clicks correctly. */
-#chase, #race-canvas, #arm, #foresee-canvas {
+#arm, #foresee-canvas {
   display: block; width: 100%; height: auto;
   border: 0; border-radius: var(--r-lg);
   background: var(--paper-3);
   box-shadow: var(--lift-1);
 }
-/* The chase tracks the pointer 1:1, which on touch means the browser must not
-   also read the drag as a scroll. This replaces a preventDefault inside a
-   touchmove handler -- same behaviour, declared where it belongs, and it is
-   what lets the pointermove path be the only one. */
-#chase, #foresee-canvas { touch-action: none; }
+/* The replanner's plate tracks the pointer 1:1, which on touch means the
+   browser must not also read the drag as a scroll. This replaces a
+   preventDefault inside a touchmove handler -- same behaviour, declared where
+   it belongs, and it is what lets the pointermove path be the only one. */
+#foresee-canvas { touch-action: none; }
 .chase__lede--note { font-size: .94rem; color: var(--ink-3); }
 
 
@@ -342,27 +332,21 @@
 @media (hover: hover) and (pointer: fine) {
   .tbtn:hover { border-color: var(--ink); background: var(--paper-3); }
   .seg__btn:hover:not(.is-on) { background: var(--paper-3); color: var(--ink); }
-  .er-src:hover { opacity: .85; }
-  .er-src.is-on:hover { opacity: 1; }
-  .racer:hover { opacity: .85; }
-  .racer.is-on:hover { opacity: 1; }
   .run:hover:not(:disabled) { background: var(--signal); border-color: var(--signal); color: #1a0e08; }
 }
 /* The canvases fade in when their runtime is ready rather than popping
    from an empty plate. Opacity only -- a moving canvas is a repaint. */
-#map, #chase, #arm, #race-canvas, #foresee-canvas {
+#map, #arm, #foresee-canvas {
   opacity: 0;
   transition: opacity 320ms var(--ease);
 }
 /* Never leave a plate blank because a script did not run. */
-.no-js #map, .no-js #chase, .no-js #arm, .no-js #race-canvas,
-.no-js #foresee-canvas { opacity: 1; }
-#map.is-live, #chase.is-live, #arm.is-live, #race-canvas.is-live,
-#foresee-canvas.is-live { opacity: 1; }
+.no-js #map, .no-js #arm, .no-js #foresee-canvas { opacity: 1; }
+#map.is-live, #arm.is-live, #foresee-canvas.is-live { opacity: 1; }
 
 @media (prefers-reduced-motion: reduce) {
   .tbtn:active, .seg__btn:active, .run:active:not(:disabled) { transform: none; }
-  #map, #chase, #arm, #race-canvas, #foresee-canvas { transition: opacity 150ms var(--ease); }
+  #map, #arm, #foresee-canvas { transition: opacity 150ms var(--ease); }
 }
 
 
