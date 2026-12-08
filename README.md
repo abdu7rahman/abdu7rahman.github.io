@@ -36,6 +36,17 @@ License); the demo page's controls and readouts keep the system sans and mono. T
 moves. `tools/check_contrast.py` holds every text colour in `site.css` and `demo.css` to its
 WCAG floor, so a token change that fails one fails the gate.
 
+## Search
+
+`robots.txt` lets every crawler in and points at `sitemap.xml`, which lists the home page, the
+demos page and the CV. The pages that should stay out of results (`admin.html`, `404.html`,
+`written.html`) carry a `noindex` tag instead of a Disallow line, because a crawler has to fetch
+a page to read it. The home page's JSON-LD describes the site (`WebSite`, where Google takes
+the site name from), the page (`ProfilePage`) and the person (`Person`, tied to the GitHub and
+LinkedIn profiles by `sameAs`); check it at validator.schema.org after changing it. A Search
+Console verification tag or file has to stay once it is added: Google checks for it
+periodically and drops the verification when it is gone.
+
 ## Stamps
 
 Pages sends `cache-control: max-age=600` on everything, so local links carry a content hash.

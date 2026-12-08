@@ -1,0 +1,8 @@
+# Everything on this site is meant to be found. The pages that should stay out
+# of search results (admin.html, 404.html, written.html) say so with a noindex
+# meta tag instead of a Disallow line here: a crawler has to fetch a page to
+# read its noindex, and a Disallow would stop it from ever seeing the tag.
+User-agent: *
+Allow: /
+
+Sitemap: https://abdu7rahman.github.io/sitemap.xml
