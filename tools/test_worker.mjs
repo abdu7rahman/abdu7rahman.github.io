@@ -51,7 +51,7 @@ const ev = (session, kind, extra = {}) => ({ session, kind, ...extra });
    TypeError with a stack through node:internal, which says ECONNREFUSED
    127.0.0.1:8788 nine frames down and nothing about wrangler -- and the
    instructions for starting it are right there at the top of this file.
-   tools/test_feedback.js already says this properly when its own worker is
+   The browser tests in tools/ say this properly when their own server is
    missing; this is the same courtesy.
 
    Exits 2 rather than 0, because nothing was checked and a harness that

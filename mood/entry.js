@@ -71,13 +71,14 @@ function start() {
   var demo = document.body.classList.contains("runner-page");
   var mail = document.querySelector('a[href^="mailto:"]');
   var links = demo
-    ? [["./", "Written page"], ["Resume.pdf", "Résumé"]]
-    : [["#work", "Selected work"], ["demo.html", "Run my robots"], ["Resume.pdf", "Résumé"]];
+    ? [["./", "Home page"], ["Resume.pdf", "CV"]]
+    : [["#work", "Selected projects"], ["demo.html", "Interactive demos"], ["Resume.pdf", "CV"]];
   if (mail) links.push([mail.getAttribute("href"), "Email"]);
 
-  // The same card feedback.js raises, in the same corner, stacked above it when
-  // both are up (see place). data-mood-ignore: what happens inside it is the
-  // reader using the way out, not more evidence of being lost.
+  // A small card in the bottom corner. If another corner card is ever up it
+  // stacks above it rather than covering it (see place). data-mood-ignore:
+  // what happens inside it is the reader using the way out, not more evidence
+  // of being lost.
   var card = el("div", "nudge nudge--mood");
   card.setAttribute("role", "complementary");
   card.setAttribute("aria-label", "Shortcuts");
@@ -104,8 +105,10 @@ function start() {
   card.appendChild(row);
 
   var open = false, shown = null, calm = 0, snoozedUntil = 0;
-  // Over the comment prompt if that is up, 12px clear of its top edge;
-  // otherwise wherever the stylesheet puts a nudge.
+  // Over any other corner card that is up, 12px clear of its top edge;
+  // otherwise wherever the stylesheet puts a nudge. The comment prompt this
+  // was written for is gone with the redesign; the rule costs one query and
+  // keeps the corner safe for whatever sits there next.
   function place() {
     var other = document.querySelector(".nudge.is-up:not(.nudge--mood)");
     card.style.bottom = other

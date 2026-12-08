@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Run my robots · Mohammed Abdul Rahman</title>
-<meta name="theme-color" content="#0a0a0a">
+<title>Interactive demos · Mohammed Abdul Rahman</title>
+<meta name="theme-color" content="#ffffff">
 <meta name="description" content="My robotics repos, running in your browser. Draw a map and search it, reach into a UR12e's workspace, walk a Go2 across a course under four cost functions, seat a connector with two UR5s, or read a 32-D action space. Python from the repos, executed unmodified.">
-<meta property="og:title" content="Run my robots in your browser">
+<meta property="og:title" content="Interactive demos: robotics repositories running in your browser">
 <meta property="og:description" content="Five planners on a map you draw; a UR12e deciding whether it can see your hand; a Go2 crossing ice under four cost functions; and an eight-phase bimanual assembly controller.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Mohammed Abdul Rahman">
@@ -19,8 +19,9 @@
 <meta name="twitter:image" content="https://abdu7rahman.github.io/assets/og.png">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" href="assets/fonts/stix-two-text-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css?v=7dfe007e">
-<link rel="stylesheet" href="demo.css?v=4c9037a3">
+<link rel="stylesheet" href="demo.css?v=c5f12c8b">
 <script>document.documentElement.classList.remove("no-js");document.addEventListener("DOMContentLoaded",function(){document.body.classList.remove("no-js");});</script>
 </head>
 <body class="runner-page no-js">
@@ -39,9 +40,9 @@
 <main id="main" class="runner">
 
   <header class="runner__head">
-    <a class="runner__back" href="./"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg><span>Back</span></a>
-    <p class="hero__eyebrow" style="border:0;padding:0;margin:0">Interactive</p>
-    <h1 class="runner__title">Run my robots</h1>
+    <a class="runner__back" href="./"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg><span>Mohammed Abdul Rahman</span></a>
+    <p class="hero__eyebrow" style="border:0;padding:0;margin:0">Run in the browser</p>
+    <h1 class="runner__title">Interactive demos</h1>
     <p class="runner__lede">
       Five things on this page, and none of them are a recording. Three of them download the Python
       straight from
@@ -510,15 +511,10 @@
 </main>
 
 <script src="https://cdn.jsdelivr.net/pyodide/v0.26.2/full/pyodide.js"></script>
-<script src="main.js?v=27e41a9b" defer></script>
-<script src="immersive.js?v=22a99886" defer></script>
 <!-- Analytics. Paste the worker URL from worker/README.md into data-analytics
      to switch this on; while it is empty the collector does nothing. -->
 <script src="analytics.js?v=9744e924" data-analytics="https://portfolio-analytics.abdu7rahman.workers.dev/e" defer></script>
-<script src="feedback.js?v=3fff28b1" defer></script>
-<script src="visits.js?v=e085290f" defer></script>
 <script src="demo.js?v=3900315f" defer></script>
 <script src="lab.js?v=03e1a428" defer></script>
-<script src="field.js?v=af59eb40" defer></script>
 </body>
 </html>

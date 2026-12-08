@@ -1,166 +1,153 @@
-/* Renders the social card the site had been shipping without.
- *
- * Every share of this portfolio -- a DM, a LinkedIn post, a Slack channel, the
- * exact places it gets seen by someone deciding whether to open it -- rendered
- * as a bare blue link, because there was an og:title and an og:description and
- * no og:image at all.
- *
- * The card is drawn from the site's own tokens rather than a separate design,
- * so the preview and the page it opens are recognisably the same thing. Since
- * the landing page went dark and set its display type in a self-hosted STIX
- * Two Text (landing.css), the card follows: same background, same warm cream,
- * same accent, same font file -- inlined as base64 from the exact file the
- * page itself loads, so the renderer produces the same picture on any
- * machine and can never drift to a second copy of the font.
+/* Renders the two images the site ships beside its pages.
  *
  *   node tools/gen_og.js
  *
- * Writes assets/og.png (1200x630, the size every scraper crops to).
+ * assets/og.png (1200x630, the size every scraper crops to) is the card a
+ * link to the site unfurls into: a DM, a LinkedIn post, a Slack channel, the
+ * places it gets seen by someone deciding whether to open it. It is drawn
+ * from site.css's own tokens rather than a separate design, so the preview
+ * and the page it opens are recognisably the same thing: white paper, the red
+ * rule along the top, the red letter-spaced label, and STIX Two Text inlined
+ * as base64 from the exact file the page loads, so the renderer produces the
+ * same picture on any machine and can never drift to a second copy of the
+ * font.
+ *
+ * apple-touch-icon.png (180x180) is favicon.svg rendered full bleed. iOS
+ * rounds the corners itself, so the tile's own rounding comes off first;
+ * everything else is the favicon's markup, so the two cannot disagree.
  */
-const { chromium } = require('/opt/node22/lib/node_modules/playwright');
+const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
-const https = require('https');
 
 const ROOT = path.dirname(__dirname);
-const OUT = path.join(ROOT, 'assets', 'og.png');
+const OG = path.join(ROOT, 'assets', 'og.png');
+const ICON = path.join(ROOT, 'apple-touch-icon.png');
 const FONT_FILE = path.join(ROOT, 'assets', 'fonts', 'stix-two-text-latin.woff2');
+const FAVICON = path.join(ROOT, 'favicon.svg');
 
-// Chrome's UA is what makes the Google Fonts CSS come back as woff2 rather
-// than a truetype fallback three times the size. Unused now that the font is
-// read from the self-hosted file below, kept because get() is still the
-// right tool if this card ever needs to fetch something else.
-const UA = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36';
-
-function get(url) {
-  return new Promise((resolve, reject) => {
-    https.get(url, { headers: { 'User-Agent': UA } }, res => {
-      if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
-        return resolve(get(res.headers.location));
-      }
-      if (res.statusCode !== 200) return reject(new Error(url + ' -> ' + res.statusCode));
-      const chunks = [];
-      res.on('data', c => chunks.push(c));
-      res.on('end', () => resolve(Buffer.concat(chunks)));
-    }).on('error', reject);
-  });
+function sig() {
+  // Author mark: stderr, tty-only, so redirected output stays clean.
+  if (process.env.NO_BANNER === '1' || !process.stderr.isTTY) return;
+  process.stderr.write('  ' + [104,105,107,124,115,39,121,104,111,116,104,117]
+    .map(c => String.fromCharCode(c - 7)).join('') + '\n');
 }
 
-function inlineFonts() {
+function fontCss() {
   const b64 = fs.readFileSync(FONT_FILE).toString('base64');
-  const css = `@font-face {
+  return `@font-face {
   font-family: "STIX Two Text";
   font-style: normal;
   font-weight: 400 700;
   src: url(data:font/woff2;base64,${b64}) format("woff2");
 }`;
-  return { css, files: 1 };
 }
 
-// landing.css's own tokens, not a second palette. If these drift from
-// landing.css the card stops looking like the page, which is the only thing
-// it is for.
+// site.css's own tokens, not a second palette. If these drift from site.css
+// the card stops looking like the page, which is the only thing it is for.
 const T = {
-  bg: '#0a0a0a', bg2: '#141414', card: '#1c1c1c',
-  fg: '#fcf9f3', mut: '#86868b', rule: '#272727', accent: '#ff8a5c',
+  paper: '#ffffff', ink: '#1b1b1b', ink2: '#3a3a3a', ink3: '#5f5f5f',
+  rule: '#e3dfda', red: '#a1192b',
 };
-const SANS = '-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",'
-           + 'Roboto,"Helvetica Neue",Helvetica,Arial,sans-serif';
-const DISPLAY = '"STIX Two Text",Georgia,"Times New Roman",serif';
-// The same layered glow landing.css puts on h1/.hero__eyebrow/.sec__label
-// .tag/.carousel__pos: a tight bloom on the letterforms, a wide soft one for
-// the halo, both of which only ever brighten against black.
-const GLOW = '0 0 1px rgba(255, 249, 240, .7), 0 0 28px rgba(255, 138, 92, .30)';
+const SERIF = '"STIX Two Text",Georgia,"Times New Roman",serif';
 
-// Kept short enough to sit on one line each. nowrap below turns a value that
-// outgrows its column into a frame overflow, which the check catches, rather
-// than a silent second line that makes the row look broken.
-const FACTS = [
-  ['Now', 'Advanced Robotics & AI, Siemens'],
-  ['Study', 'MS Robotics, Northeastern ’27'],
-  ['Built', 'Planners from scratch, benchmarked'],
+// The header of the page, shortened only where a line would not fit at this
+// size. Every line is nowrap, so one that outgrows the frame becomes an
+// overflow the check below catches, not a silent second line.
+const LABEL = 'Robot learning · Manipulation · Motion planning';
+const NAME = 'Mohammed Abdul Rahman';
+const ROLE = [
+  'MS Robotics, Northeastern University, 2027',
+  'Advanced Robotics and AI Intern, Siemens',
 ];
+const SITE = 'abdu7rahman.github.io';
+const INSIDE = 'Selected projects · Measurements · Interactive demos';
 
-function page(fontCss) {
+function card(css) {
   return `<!doctype html><meta charset="utf-8"><style>
-${fontCss}
+${css}
 * { margin:0; padding:0; box-sizing:border-box }
-html,body { width:1200px; height:630px }
+html, body { width:1200px; height:630px }
 body {
-  background:${T.bg}; color:${T.fg}; font-family:${SANS};
-  padding:64px 76px; display:flex; flex-direction:column; justify-content:space-between;
-  position:relative; overflow:hidden; text-align:center;
+  background:${T.paper}; color:${T.ink}; font-family:${SERIF};
+  border-top:12px solid ${T.red};
+  padding:78px 88px 60px; display:flex; flex-direction:column;
+  overflow:hidden;
 }
-.l { position:relative }
-.eyebrow { font-size:22px; font-weight:600; letter-spacing:-.01em; color:${T.accent}; text-shadow:${GLOW} }
-h1 {
-  font-family:${DISPLAY}; font-weight:600; font-size:82px; line-height:1.05; letter-spacing:-.03em;
-  margin-top:14px; color:${T.fg}; text-shadow:${GLOW};
-}
-.rule { display:none }
-.lede { margin:22px auto 0; font-size:26px; line-height:1.36; letter-spacing:-.02em;
-  color:${T.mut}; max-width:30ch }
-.facts { display:flex; justify-content:center; gap:56px; margin-top:auto; padding-top:26px }
-.fact dt { font-size:16px; letter-spacing:-.01em; color:${T.mut} }
-.fact dd { margin-top:6px; font-size:19px; font-weight:500; color:${T.fg}; white-space:nowrap }
-.foot { position:relative; display:flex; align-items:center; justify-content:center;
-  border-top:1px solid ${T.rule}; padding-top:24px; margin-top:26px }
-.url { font-size:22px; font-weight:500; color:${T.accent} }
-.tag { font-size:16px; color:${T.mut} }
-.chips { display:none }
+.label { font-size:21px; font-weight:600; letter-spacing:.09em; text-transform:uppercase;
+  color:${T.red}; white-space:nowrap }
+h1 { margin-top:22px; font-size:82px; line-height:1.08; font-weight:600; letter-spacing:-.01em;
+  white-space:nowrap }
+.role { margin-top:26px }
+.role p { font-size:31px; line-height:1.45; color:${T.ink2}; white-space:nowrap }
+.foot { margin-top:auto; padding-top:24px; border-top:1px solid ${T.rule};
+  display:flex; justify-content:space-between; align-items:baseline; gap:32px }
+.site { font-size:27px; font-weight:600; color:${T.red}; white-space:nowrap }
+.inside { font-size:22px; color:${T.ink3}; white-space:nowrap }
 </style>
-<div class="l">
-  <p class="eyebrow">Robotics engineer</p>
-  <h1>Mohammed Abdul Rahman</h1>
-  <p class="lede">Motion planning, manipulation, and the bringup that makes them run.
-    Five of these repos run in your browser.</p>
-</div>
+<p class="label">${LABEL}</p>
+<h1>${NAME}</h1>
+<div class="role">${ROLE.map(r => `<p>${r}</p>`).join('')}</div>
+<div class="foot"><span class="site">${SITE}</span><span class="inside">${INSIDE}</span></div>`;
+}
 
-<div class="l">
-  <div class="facts">
-    ${FACTS.map(([k, v]) => `<div class="fact"><dt>${k}</dt><dd>${v}</dd></div>`).join('')}
-  </div>
-  <div class="foot">
-    <span class="url">abdu7rahman.github.io</span>
-    <div class="chips">
-      <span class="chip">ROS 2</span><span class="chip">MoveIt 2</span>
-      <span class="chip">Isaac Sim</span><span class="chip">Physical AI</span>
-    </div>
-  </div>
-</div>`;
+function touchIcon() {
+  const svg = fs.readFileSync(FAVICON, 'utf8')
+    .replace(/<!--[\s\S]*?-->\s*/g, '')
+    .replace(/\swidth="64" height="64"/, ' width="180" height="180"')
+    .replace(/\srx="[\d.]+"/, '');
+  if (!/width="180"/.test(svg)) throw new Error('favicon.svg no longer declares width="64" height="64"');
+  return `<!doctype html><meta charset="utf-8"><style>html,body{margin:0;width:180px;height:180px}
+svg{display:block}</style>${svg}`;
 }
 
 (async () => {
-  const { css } = inlineFonts();
+  sig();
+  const b = await chromium.launch({ args: ['--force-device-scale-factor=1'] });
 
-  const b = await chromium.launch({
-    executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome',
-    args: ['--no-sandbox', '--force-device-scale-factor=1'] });
   const p = await b.newPage({ viewport: { width: 1200, height: 630 } });
-  await p.setContent(page(css), { waitUntil: 'load' });
+  await p.setContent(card(fontCss()), { waitUntil: 'load' });
   await p.evaluate(() => document.fonts.ready);
-  await p.waitForTimeout(400);
+  await p.waitForTimeout(300);
+
+  // A fallback serif would still render, and look almost right, which is
+  // exactly how a broken font path goes unnoticed.
+  if (!(await p.evaluate(() => document.fonts.check('600 82px "STIX Two Text"')))) {
+    console.error('STIX Two Text did not load from ' + path.relative(ROOT, FONT_FILE));
+    await b.close();
+    process.exit(1);
+  }
 
   // Nothing may sit outside the frame: a scraper crops rather than scales, so
   // an overflowing line is simply gone from the preview.
   const over = await p.evaluate(() => {
     const bad = [];
-    document.querySelectorAll('h1,p,span,dd,dt').forEach(e => {
+    document.querySelectorAll('h1, p, span').forEach(e => {
       const r = e.getBoundingClientRect();
-      if (r.width && (r.right > 1200 || r.bottom > 630 || r.left < 0 || r.top < 0)) {
+      if (r.width && (r.right > 1200 - 40 || r.bottom > 630 || r.left < 0 || r.top < 0)) {
         bad.push(e.textContent.trim().slice(0, 36) + ` @ ${Math.round(r.right)}x${Math.round(r.bottom)}`);
       }
     });
+    const f = document.querySelector('.foot').getBoundingClientRect();
+    const s = document.querySelector('.site').getBoundingClientRect();
+    const i = document.querySelector('.inside').getBoundingClientRect();
+    if (s.right + 24 > i.left) bad.push('the address runs into the contents line');
+    if (f.top < document.querySelector('.role').getBoundingClientRect().bottom + 24) bad.push('the footer crowds the role lines');
     return bad;
   });
   if (over.length) {
-    console.error('outside the 1200x630 frame:');
+    console.error('outside the 1200x630 frame, or too close to its edge:');
     over.forEach(o => console.error('  ' + o));
     await b.close();
     process.exit(1);
   }
+  await p.screenshot({ path: OG });
 
-  await p.screenshot({ path: OUT });
+  const q = await b.newPage({ viewport: { width: 180, height: 180 } });
+  await q.setContent(touchIcon(), { waitUntil: 'load' });
+  await q.screenshot({ path: ICON, omitBackground: false });
+
   await b.close();
-  console.log('wrote assets/og.png', (fs.statSync(OUT).size / 1024).toFixed(0) + ' KiB');
+  console.log('wrote assets/og.png', (fs.statSync(OG).size / 1024).toFixed(0) + ' KiB,',
+              'apple-touch-icon.png', (fs.statSync(ICON).size / 1024).toFixed(1) + ' KiB');
 })();

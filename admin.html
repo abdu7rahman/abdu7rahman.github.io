@@ -1,57 +1,23 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<!-- Nothing here is secret -- the dashboard itself is behind GitHub sign-in on
-     the worker -- but there is no reason for this page to be in an index. -->
-<meta name="robots" content="noindex,nofollow">
-<title>Traffic</title>
-<meta name="theme-color" content="#0a0a0a">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Traffic · Mohammed Abdul Rahman</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<!-- Was a self-contained copy of the light palette, back when that was the
-     site's palette. It is not any more, and a page that looks like a different
-     site is a page you distrust before you have read it. The shared stylesheet
-     and its body.util remap now, same as 404.html. -->
-<link rel="stylesheet" href="style.css?v=7dfe007e">
-<style>
-  .util-page { min-height: 100vh; display: grid; place-content: center;
-               padding: var(--gutter); max-width: 640px; margin-inline: auto; }
-  .util-page__code { font: 500 11px/1 var(--mono); letter-spacing: .16em;
-                     text-transform: uppercase; color: var(--signal); }
-  .util-page__title { font-family: var(--font-display); font-weight: 600;
-                      font-size: clamp(2.2rem, 6vw, 3.2rem); line-height: 1.02;
-                      letter-spacing: -.03em; margin: 12px 0 0;
-                      text-shadow: 0 0 1px rgba(255, 249, 240, .5), 0 0 22px rgba(255, 138, 92, .24); }
-  .util-page p { margin-top: 14px; color: var(--ink-2); line-height: 1.6; }
-  .util-page .mut { color: var(--ink-3); font-size: .9375rem; }
-  .util-page hr { border: 0; border-top: 1px solid var(--rule); margin: 28px 0; }
-  .util-page .btn { margin-top: 22px; }
-  .util-page code { font: 400 13.5px var(--mono); background: var(--paper-2);
-                    border: 1px solid var(--rule); padding: 2px 6px; border-radius: 5px;
-                    color: var(--ink); }
-</style>
+<link rel="stylesheet" href="site.css?v=943b8033">
 </head>
 <body class="util">
 
-<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
-  <defs>
-    <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M7 7h10v10"/></symbol>
-  </defs>
-</svg>
-
-<main class="util-page" id="main">
-  <p class="util-page__code">Private &middot; not indexed</p>
-  <h1 class="util-page__title">Traffic</h1>
+<main class="page" id="main">
+  <p class="util__code">Private &middot; not indexed</p>
+  <h1 class="util__title">Traffic</h1>
 
   <div id="go" hidden>
     <p>The dashboard lives on the worker, behind GitHub sign-in.</p>
-    <p>
-      <a class="btn btn--solid" id="link" href="#">
-        <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg><span>Open the dashboard</span>
-      </a>
-    </p>
+    <p><a id="link" href="#">Open the dashboard</a></p>
   </div>
 
   <div id="setup">
@@ -59,17 +25,13 @@
        secret, checks that the GitHub account signing in is the right one, and
        serves the numbers. None of that can be done by a page on GitHub Pages,
        which is why it is not here.</p>
-    <hr>
-    <p>One command does all of it:</p>
-    <p><code>cd worker &amp;&amp; ./setup.sh</code></p>
-    <p class="mut">It creates the database, deploys, generates and stores the
+    <p>One command does all of it: <code>cd worker &amp;&amp; ./setup.sh</code></p>
+    <p class="cv__meta">It creates the database, deploys, generates and stores the
        secrets, and points this page and the site at the result. It stops twice
        for the two steps that need a browser (signing in to Cloudflare,
        and creating the GitHub OAuth app) and tells you exactly what to
-       paste. Safe to re-run. The long version is in
-       <code>worker/README.md</code>.</p>
-    <p class="mut">Until it has run, the collector sends nothing at all, so the
-       site behaves exactly as it does now.</p>
+       paste. Safe to re-run. The long version is in <code>worker/README.md</code>.
+       Until it has run, the collector sends nothing at all.</p>
   </div>
 </main>
 
@@ -88,6 +50,5 @@
     location.replace(WORKER);
   }
 </script>
-<script src="field.js?v=af59eb40" defer></script>
 </body>
 </html>

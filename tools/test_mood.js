@@ -186,7 +186,7 @@ function serve(dir) {
   }
   {
     const { c, p } = await open({ timezoneId: 'America/Los_Angeles' }, '/');
-    // The comment prompt, as feedback.js leaves it once it is up.
+    // Another corner card, the way the old comment prompt sat once it was up.
     await p.evaluate(() => {
       const n = document.createElement('div');
       n.className = 'nudge is-up'; n.style.height = '120px';
@@ -199,7 +199,7 @@ function serve(dir) {
       const b = document.querySelector('.nudge--mood').getBoundingClientRect();
       return Math.round(a.top - b.bottom);
     });
-    ok('with the comment prompt up, it stacks 12px above it', gap >= 11 && gap <= 13, String(gap));
+    ok('with another corner card up, it stacks 12px above it', gap >= 11 && gap <= 13, String(gap));
     await c.close();
   }
 
