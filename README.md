@@ -43,9 +43,11 @@ demos page and the CV. The pages that should stay out of results (`admin.html`, 
 `written.html`) carry a `noindex` tag instead of a Disallow line, because a crawler has to fetch
 a page to read it. The home page's JSON-LD describes the site (`WebSite`, where Google takes
 the site name from), the page (`ProfilePage`) and the person (`Person`, tied to the GitHub and
-LinkedIn profiles by `sameAs`); check it at validator.schema.org after changing it. A Search
-Console verification tag or file has to stay once it is added: Google checks for it
-periodically and drops the verification when it is gone.
+LinkedIn profiles by `sameAs`); check it at validator.schema.org after changing it. Search
+Console verification lives in two places, and both have to stay: the
+`google-site-verification` meta tag in `index.html`, and `google5fb9858539a691c2.html` at
+the root, whose one line must not change. Google checks for them periodically and drops the
+verification when they are gone, so the oddly named file is not clutter.
 
 ## Stamps
 
